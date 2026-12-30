@@ -24,8 +24,15 @@
 //     \p{InCB=Linker} [ \p{InCB=Extend} \p{InCB=Linker} ]*
 //
 //   -- InCB=Extend, NOT the Grapheme_Cluster_Break property that is
-//   also called "Extend".  The two sets differ, and the difference
-//   is exactly one code point: U+200C.
+//   also called "Extend".  The two sets are NOT nested, and their
+//   symmetric difference is 8 code points:
+//     GCB=Extend \ InCB=Extend = 7 -- the six InCB=Linker code
+//       points (U+094D U+09CD U+0ACD U+0B4D U+0C4D U+0D4D) plus
+//       U+200C ZERO WIDTH NON-JOINER;
+//     InCB=Extend \ GCB=Extend = 1 -- U+200D ZERO WIDTH JOINER,
+//       whose Grapheme_Cluster_Break is ZWJ, not Extend.
+//   Excluding InCB=Linker, the difference is exactly one code
+//   point: U+200C.
 //
 #pragma once
 
