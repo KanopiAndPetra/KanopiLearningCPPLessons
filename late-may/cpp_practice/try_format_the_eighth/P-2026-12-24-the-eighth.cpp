@@ -292,10 +292,19 @@ int main() {
         if (gen_print.present) std::cout << " at line " << gen_print.line;
         std::cout << '\n';
 
-        expect(in_header.present, "the header carries the unfiltered sentence");
-        expect(in_gen.present, "the generator emits that sentence");
+        // Dec 30 applied the corrected comment to all eleven artifacts, so the
+        // unfiltered sentence is gone for good.  These two tripwires are
+        // inverted rather than deleted: they now detect a revert.
+        expect(!in_header.present, "the header no longer carries the unfiltered sentence");
+        expect(!in_gen.present, "the generator no longer emits that sentence");
         expect(gen_filter.present, "the generator's own computation IS filtered");
         expect(gen_print.present, "the generator's own stdout names the filter");
+
+        // and the guarded sentence that replaced it is present in both.
+        const Found guarded_header = find_fragment(header, "Excluding InCB=Linker");
+        const Found guarded_gen = find_fragment(generator, "Excluding InCB=Linker");
+        expect(guarded_header.present, "the header carries the guarded sentence");
+        expect(guarded_gen.present, "the generator emits the guarded sentence");
 
         // The six carried copies: any fix has to move them together.
         const char* const dirs[] = {

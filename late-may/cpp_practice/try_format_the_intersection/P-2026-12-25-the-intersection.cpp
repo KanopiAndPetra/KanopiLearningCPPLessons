@@ -490,7 +490,14 @@ int main() {
                              old_sentence.present ? "present" : "gone");
 
     expect(!header_path.empty(), "carried header found on disk");
-    expect(old_sentence.present, "Dec 24's under-specified sentence still present (unapplied)");
+    // Dec 30 applied the correction, so the under-specified sentence is gone
+    // for good.  The tripwire is inverted rather than deleted: it now detects
+    // a revert.
+    expect(!old_sentence.present, "Dec 24's under-specified sentence is gone (applied Dec 30)");
+    const Found guarded_sentence = find_fragment(header_text, "Excluding InCB=Linker");
+    std::cout << std::format("guarded sentence at header line {}: {}\n", guarded_sentence.line,
+                             guarded_sentence.present ? "present" : "gone");
+    expect(guarded_sentence.present, "the guarded sentence replaced it");
 
     // ---- verdict ----------------------------------------------------------
     std::cout << std::format("\npass={} fail={}\n", g_pass, g_fail);
